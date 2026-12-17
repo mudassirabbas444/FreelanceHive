@@ -1,93 +1,141 @@
 # FreelanceHive
 
+FreelanceHive is a full-stack freelance marketplace (Fiverr-style gig platform) with a React web app, a React Native mobile app and a Node.js, Express and MongoDB backend, including AI-assisted gig content and image generation.
+
 ## Overview
-FreelanceHive is a comprehensive full-stack platform connecting buyers and sellers of freelance services. It supports gig creation, order processing, payments, user authentication, real-time chat and meetings, AI-powered tools, analytics, and buyer requests. The platform is composed of a React web frontend, a React Native mobile app, and a Node.js backend API.
 
-It integrates advanced AI models for both text generation and image creation, enhancing user interactions and content generation.
+FreelanceHive connects buyers and sellers of freelance services. It supports gig creation, order processing, wallet and Stripe payments, authentication, real-time chat and meetings, buyer requests with seller proposals, idea pitching with shareholder agreements, verification workflows, dashboards and analytics. Three roles are supported: Admin, Seller and Buyer.
 
-## AI Integration
-- **GPT-2**: Used for natural language generation such as chat assistance and smart suggestions.
-- **Stable Diffusion XL Base 1.0 (by Stability AI)**: Used for generating high-quality images from text prompts.
+The platform has three parts: a React web frontend, an Expo React Native mobile app, and an Express API with Socket.IO for real-time messaging.
 
-## Project Structure
-- **Backend**: Node.js (Express), MongoDB, real-time communication via Socket.IO
-- **Mobile App**: React Native (iOS and Android) with Expo
-- **Web Frontend**: React with modern UI and UX libraries
+## Features
 
-## Dependencies
-### Backend
-- bcrypt
-- jsonwebtoken
-- mongoose
-- multer
-- socket.io
-- stripe
-- nodemailer
-- natural
-- compromise
-- pdfkit
-- cors
-- nodemon
-- google-auth-library
-- express
+- Gig management: sellers create, update, pause and delete gigs; buyers browse and search; admins review gigs; similar-gig suggestions.
+- Order management: orders with status transitions, custom offers, and role-specific order views for buyer, seller and admin.
+- Payments: wallet summary, transactions and Stripe payment intents; admin transaction views and statistics.
+- User management: signup, login (JWT), profile view/update/delete, Google OAuth credentials for password reset email, and document verification with admin approval.
+- Chat and meetings: real-time text and audio messages over Socket.IO, file sharing in chat, message search, and meeting creation.
+- Buyer requests: buyers post requests, sellers browse and submit proposals, buyers accept or reject.
+- Idea pitching and equity collaboration: buyers pitch ideas, shareholder requests, and generated PDF seller and shareholder agreements with signature capture.
+- Dashboards: role-specific dashboards for Admin, Seller and Buyer with charts.
+- AI tools in the gig forms: text generation (GPT-2) and image generation (Stable Diffusion XL Base 1.0) served by a separate notebook-hosted service (`Model.ipynb`) that the app calls over HTTP.
+- Text utilities for matching and recommendations using `natural` and `compromise`.
 
-### Mobile App
-- React Native core libraries
-- Navigation: @react-navigation/*
-- File and Media Handling: expo-file-system, expo-document-picker, react-native-image-picker, expo-av
-- Communication: react-native-webrtc, socket.io-client
-- UI and Utilities: react-native-gesture-handler, @expo/vector-icons, react-native-safe-area-context
+## Tech stack
 
-### Web Frontend
-- UI: antd, @mui/material, bootstrap, tailwindcss, lucide-react, @heroicons/react
-- Charts and Analytics: chart.js, @ant-design/plots, recharts, @tremor/react
-- Forms and Input: react-quill, react-signature-canvas, react-icons, @react-oauth/google
-- Documents and PDFs: jspdf, pdf-lib
-- Motion and Animations: framer-motion, react-reveal
-- HTTP and Routing: axios, react-router-dom
-- Utilities: date-fns, dompurify, web-vitals
+- Backend: Node.js, Express, MongoDB (native driver), Socket.IO, JSON Web Tokens, bcrypt, multer, Stripe, Nodemailer, pdfkit, natural, compromise
+- Web frontend: React 18 (Create React App), React Router, Ant Design, Material UI, Bootstrap, Tailwind CSS, Chart.js, Recharts, framer-motion, Stripe.js, Google OAuth
+- Mobile app: React Native 0.79 with Expo, React Navigation, socket.io-client, react-native-webrtc
+- AI: GPT-2 and Stable Diffusion XL Base 1.0 (Hugging Face), run from `Model.ipynb`
 
-## Core Modules and Features
-### 1. Gig Management
-- Seller: Create, edit, pause, delete gigs; view details; rank gigs
-- Buyer: Browse trending gigs, filter and search, view detailed gig info
-- Admin: Review, approve, or reject gigs
+## Project structure
 
-### 2. Order Management
-- Buyers place and manage orders; sellers can send, accept, or decline custom offers
-- Sellers can dispute, cancel, or modify orders
-- Collaborative task sharing among sellers
-- Real-time status updates and notifications
-- Admin control over all orders
+```
+Backend/              Express API
+  Controllers/        Request handlers per domain
+  Models/             MongoDB data access models
+  Routes/             Express route definitions
+  Utils/              Agreement PDF generators and NLP helpers
+  config/             Database connection
+  uploads/            Uploaded files and generated agreements
+  server.js           App entry point (HTTP, Socket.IO, route mounting)
+MobileApp/            Expo React Native app
+  src/                Screens grouped by module (gigs, orders, chat, ideas, buyer requests, users)
+WebFrontend/frontend/ React web app (Components, CSS)
+Assets/               Screenshots
+Model.ipynb           Notebook for the GPT-2 and Stable Diffusion service
+```
 
-### 3. Payment System
-- Wallet linking, deposits, withdrawals
-- Transaction history for buyers and sellers
-- Admin moderation of payments, releases, and refunds
+## Prerequisites
 
-### 4. User Management
-- Account creation, login, profile management
-- Document verification and admin approval workflows
-- Role-based access for Admins
+- Node.js and npm
+- A MongoDB server (the backend connects to `mongodb://localhost:27017`, database `freelancing_platform`)
+- Expo tooling and an emulator or the Expo Go app for the mobile app
+- A Stripe account for payments
+- A Google OAuth client and refresh token if you want password reset emails
+- Optional: a Python environment (for example Google Colab) to run `Model.ipynb` for the AI features
 
-### 5. Chat and Meetings
-- Real-time text, voice, and video communication
-- Secure file sharing within chat
-- Admin access to monitor messages
+## Setup & installation
 
-### 6. Idea Pitching and Equity Collaboration
-- Buyers can pitch project ideas and request co-ownership
-- Sellers can review, accept, and collaborate on pitches
-- Ownership details tracked and stored securely
+```bash
+git clone https://github.com/mudassirabbas444/FreelanceHive.git
+cd FreelanceHive
 
-### 7. Reports and Analytics
-- Gig, user, order, and payment analytics dashboards
-- Role-specific insights for Admin, Seller, and Buyer
+cd Backend && npm install && cd ..
+cd WebFrontend/frontend && npm install && cd ../..
+cd MobileApp && npm install && cd ..
+```
 
-### 8. Buyer Requests
-- Buyers can submit and manage requests
-- Sellers can browse, filter, and propose offers
-- Admin review and moderation tools
+Environment variables read by the backend:
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | Port the API listens on (defaults to 4000). |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID used to send emails through Nodemailer. |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret for the same flow. |
+| `GOOGLE_REFRESH_TOKEN` | Google OAuth refresh token for the same flow. |
+| `GOOGLE_EMAIL` | Sender email address for outgoing mail. |
+
+Configuration currently set in source rather than environment variables, which you must adjust for your own setup:
+
+- MongoDB connection string: `Backend/config/database.js` and `Backend/Models/db.js`
+- Stripe secret key: `Backend/Controllers/WalletController.js` and `Backend/Routes/paymentRoutes.js`
+- Stripe publishable key: `WebFrontend/frontend/src/Components/Payment/Wallet.js`, `TransactionHistory.js` and `GigModule/ViewGigDetails.js`
+- API base URL: the web app calls `http://localhost:4000`; the mobile app uses a LAN address that must be changed to your machine's IP
+- AI service URL: the gig forms in `WebFrontend/frontend/src/Components/GigModule/CreateGig.js` and `UpdateGig.js` call a tunnel URL for the notebook service, which must point to your own running instance
+- CORS origin for Socket.IO and uploads: `http://localhost:3000` in `Backend/server.js`
+
+On first start the backend seeds default Admin, Seller and Buyer accounts if they do not exist. Change or remove these before any real deployment.
+
+## Running locally
+
+Backend (port 4000):
+
+```bash
+cd Backend
+npm start
+```
+
+Web frontend (port 3000):
+
+```bash
+cd WebFrontend/frontend
+npm start
+```
+
+Mobile app (Expo):
+
+```bash
+cd MobileApp
+npm start
+npm run android
+npm run ios
+```
+
+Other web scripts: `npm run build` (production build into `build/`) and `npm test`.
+
+## API overview
+
+All routes are mounted under `/api` on the backend.
+
+| Group | Example endpoints |
+| --- | --- |
+| Users and auth | `POST /users`, `POST /users/login`, `GET /profile/view/:id`, `PUT /profile/update/:id`, `DELETE /profile/delete/:id` |
+| Gigs | `POST /gigs`, `GET /gigs`, `GET /gigs/seller`, `GET /gigs/:gigId`, `PUT /gigs/update/:gigId` |
+| Orders | `POST /orders/create`, `GET /orders`, `GET /orders/:id`, `GET /orders/user/:userId/:role`, `POST /orders/:id/status` |
+| Buyer requests | `POST /create-buyer-request`, `GET /buyer-requests`, `GET /buyerRequest/:requestId`, `PUT /buyerRequest/close/:requestId` |
+| Proposals | `POST /proposals`, `GET /proposals/:requestId`, `PUT /proposals/status/:proposalId` |
+| Ideas | `POST /create-idea`, `GET /ideas`, `GET /idea/:ideaId`, `PUT /idea/close/:ideaId` |
+| Shareholder requests | `POST /shareholder-request`, `POST /shareholder-request/upload-pdf`, `GET /shareholder-request/buyer/:buyerId` |
+| Chat | `POST /chat`, `POST /chat/file`, `POST /chat/audio`, `GET /chat/:userId1/:userId2` |
+| Meetings | `POST /meetings/create`, `GET /meetings/all`, `DELETE /meetings/:meetingId` |
+| Wallet | `GET /wallet/summary/:userId`, `GET /wallet/transactions/:userId`, `POST /wallet/process-order` |
+| Transactions | `GET /transaction/user/:userId`, `POST /transaction`, `PUT /transaction/:transactionId/status` |
+| Payments | `POST /payment/create-payment-intent` |
+| Verification | `POST /verification/submit`, `GET /verification/status/:userId`, `GET /verification/all`, `PATCH /verification/:verificationId/update-status` |
+| Dashboards | `GET /admin/dashboard/:userId`, `GET /seller/dashboard/:userId`, `GET /buyer/dashboard/:userId` |
+
+Real-time events over Socket.IO: `join_chat`, `send_message`, `receive_message`, `send_audio`, `receive_audio`.
 
 ## Screenshots
 
@@ -97,26 +145,8 @@ It integrates advanced AI models for both text generation and image creation, en
 ![Screenshot 4](Assets/image4.png)
 ![Screenshot 5](Assets/image5.png)
 ![Screenshot 6](Assets/image6.png)
+![Screenshot 7](Assets/image7.png)
 
-## Running the Project
+## License
 
-### Backend
-```
-cd Backend
-npm install
-npm start
-```
-
-### Mobile App (Requires Expo)
-```
-cd MobileApp
-npm install
-npm start
-```
-
-### Web Frontend
-```
-cd WebFrontend/frontend
-npm install
-npm start
-```
+No license file is included in this repository.
